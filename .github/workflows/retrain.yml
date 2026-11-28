@@ -19,7 +19,9 @@ jobs:
           cache: pip
 
       - name: Install requirements
-        run: pip install -r requirements.txt
+        run: |
+          pip install -r requirements.txt
+          pip install mlflow -c requirements.txt
 
       - name: Download data
         if: env.DATA_URL != ''
