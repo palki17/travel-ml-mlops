@@ -1,0 +1,47 @@
+name: Weekly retrain
+
+on:
+  schedule:
+    - cron: "0 0 * * 0"   # every Sunday 00:00 UTC
+  workflow_dispatch:       # manual "Run workflow" button
+
+jobs:
+  retrain:
+    runs-on: ubuntu-latest
+    env:
+      DATA_URL: ${{ secrets.DATA_URL }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install requirements
+        run: pip install -r requirements.txt
+
+      - name: Download data
+        if: env.DATA_URL != ''
+        run: |
+          mkdir -p data
+          curl -fsSL "$DATA_URL" -o data/flights.csv
+
+      - name: Retrain model
+        if: env.DATA_URL != ''
+        run: python scripts/retrain.py
+
+      - name: Skip notice
+        if: env.DATA_URL == ''
+        run: echo "DATA_URL secret is not set, skipping retraining."
+
+      - name: Upload results
+        if: env.DATA_URL != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: retrain-output
+          path: |
+            models/
+            reports/
+            mlruns/
+          if-no-files-found: ignore
