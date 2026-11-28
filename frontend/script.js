@@ -1,6 +1,8 @@
 // ---- Config ----
 // Backend ready hone par USE_MOCK = false karo aur API_URL set karo.
-const API_URL = "http://localhost:8000";
+const API_URL = (location.hostname === "localhost" || location.protocol === "file:")
+  ? "http://localhost:8000"
+  : "https://travel-ml-mlops.onrender.com";
 const USE_MOCK = true;
 
 const copy = {
