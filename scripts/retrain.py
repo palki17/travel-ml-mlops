@@ -67,7 +67,8 @@ def main():
         current_rmse = rmse(y_te, old_model.predict(X_te.reindex(columns=old_cols, fill_value=0)))
         print(f"current model: RMSE={current_rmse:.3f}")
 
-    improved = current_rmse is None or best[0] < current_rmse
+    MIN_GAIN = 0.001  # new model must be at least 0.1% better
+    improved = current_rmse is None or best[0] < current_rmse * (1 - MIN_GAIN) - 1e-6
     if improved:
         joblib.dump(best[2], MODEL_PATH)
         joblib.dump(list(X.columns), COLUMNS_PATH)
